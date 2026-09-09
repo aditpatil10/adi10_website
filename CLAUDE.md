@@ -45,6 +45,9 @@ src/
     audio/*.mp3      # waves, rain, river, bowl (Practices sounds)
 public/
   CNAME              # custom domain: aditpatil.com (MUST stay here)
+  favicon.svg        # site icon
+index.html           # Google Fonts + meta description live here
+vite.config.ts       # base:'/', tailwind/react plugins, spa-404-fallback plugin
 .github/workflows/deploy.yml   # GitHub Actions → GitHub Pages
 ```
 
@@ -54,6 +57,8 @@ public/
 npm install
 npm run dev      # http://localhost:5173  (add -- --host to test on phone/LAN)
 npm run build    # type-check + production build into dist/
+npm run preview  # serve the built dist/ locally
+npm run lint     # eslint (config in eslint.config.js)
 npx tsc -b       # type-check only (fast, no bundle)
 ```
 
