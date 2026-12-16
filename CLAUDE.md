@@ -20,7 +20,7 @@ is a consciousness explorer and traveler.
 
 ```
 src/
-  App.tsx            # router + layout (Loader, Background, Nav, Footer, routes)
+  App.tsx            # router + layout; non-Home routes are React.lazy (see Speed)
   main.tsx           # BrowserRouter entry
   index.css          # Tailwind import + @theme design tokens + keyframes
   components/
@@ -33,11 +33,18 @@ src/
     ScrollToTop.tsx    # resets scroll on route change
     BreathingTimer.tsx # the Practices breathing tool (see Feature notes)
     QuoteCard.tsx      # rotating verified quotes (see Feature notes)
+    RouteFallback.tsx  # minimal Suspense fallback for lazy route chunks
   lib/
     practiceStats.ts   # localStorage streak / minutes / sessions tracking
+    storage.ts         # try/catch localStorage wrappers (use these, never raw)
+    useRouteMeta.ts    # syncs title / description / canonical on navigation
+  seo/
+    meta.ts            # per-route SEO metadata + head tags + JSON-LD (shared
+                       # by the app and the build-time prerender)
   pages/             # Home, About, Writings, WritingPost, Practices, NotFound
   content/
-    posts.ts         # blog post registry (metadata + imported markdown)
+    postMeta.ts      # post metadata (no markdown) + formatDate; Node-safe
+    posts.ts         # attaches markdown bodies to postMeta
     posts/*.md       # blog post bodies (imported with ?raw)
   assets/
     bg/              # site-wide backdrop: night-aurora-{1280,1920,2560}.{avif,webp}
@@ -47,9 +54,13 @@ src/
     audio/*.mp3      # waves, rain, river, bowl (Practices sounds)
 public/
   CNAME              # custom domain: aditpatil.com (MUST stay here)
-  favicon.svg        # site icon
-index.html           # Google Fonts + meta description live here
-vite.config.ts       # base:'/', tailwind/react plugins, spa-404-fallback plugin
+  favicon.svg, favicon-32x32.png, apple-touch-icon.png, icon-{192,512}.png
+  site.webmanifest   # PWA manifest (night theme colors)
+  og-image.jpg       # 1200x630 link-preview image (night-aurora + name)
+  robots.txt         # allow all + sitemap URL
+index.html           # Google Fonts, icon links, <!--app-head--> SEO marker
+vite.config.ts       # base:'/', seo-head, spa-404-fallback, static-routes
+                     # plugins; react / motion vendor chunks
 .github/workflows/deploy.yml   # GitHub Actions → GitHub Pages
 ```
 
@@ -99,10 +110,16 @@ deploy step — pushing to `main` IS the deploy.
   Do NOT change it to `/adi10_website/`; that would break asset paths.
 - **CNAME** lives in `public/CNAME` (`aditpatil.com`) so every build ships it to
   `dist/`. Don't delete it or the custom domain breaks.
-- **SPA fallback:** `vite.config.ts` has a `spa-404-fallback` plugin that copies
-  `dist/index.html` → `dist/404.html`. This makes deep links (e.g. `/about`)
-  work on GitHub Pages. Deep links return HTTP 404 but serve the full app, which
-  then routes client-side — this is expected, not a bug.
+- **Prerendered routes / SEO:** the `static-routes` plugin writes
+  `dist/<route>.html` and `dist/<route>/index.html` for `/about`, `/writings`,
+  `/practices` and every post, each with its own title, description,
+  canonical, Open Graph, Twitter card and JSON-LD baked in (from
+  `src/seo/meta.ts`), so real routes return HTTP 200. It also writes
+  `dist/sitemap.xml`. A new page needs an entry in `src/seo/meta.ts`; new posts
+  are picked up automatically from `postMeta.ts`.
+- **SPA fallback:** the `spa-404-fallback` plugin copies `dist/index.html` →
+  `dist/404.html` (with noindex meta). Unknown URLs return HTTP 404 but serve
+  the full app, which shows the NotFound view; this is expected.
 - **Pages source** is set to "GitHub Actions" (`build_type: workflow`), not a
   branch. Already configured.
 - **`workflow` OAuth scope:** pushing changes to files under `.github/workflows/`
@@ -150,10 +167,20 @@ search before adding; never invent or misattribute.
 
 ### Loader (`components/Loader.tsx`)
 
-Full-screen intro on first load: binary (1/0) "Matrix" digital rain on a
-`<canvas>`, then dissolves. Shown for a calm minimum and until window load, with
-a safety cap. It is `pointer-events-none` so it never blocks clicks during its
-fade-out.
+Brief intro overlay: binary (1/0) "Matrix" digital rain on a `<canvas>`, then
+dissolves. Shown **only on the first visit per browser session**
+(sessionStorage `intro-seen`) for 450 ms plus a 0.45 s fade; it never waits on
+window load. The app renders underneath immediately, and the overlay is
+`pointer-events-none`. Don't reintroduce a blocking minimum; it hurts LCP.
+
+### Speed
+
+Only Home is in the entry bundle; About, Writings, WritingPost, Practices and
+NotFound are `React.lazy` chunks (so react-markdown, BreathingTimer and audio
+stay off the home page) and are prefetched when the browser is idle. React and
+framer-motion are split into vendor chunks in `vite.config.ts`. Keep the build
+free of the >500 kB chunk warning. Audio is only fetched when a session plays
+(`new Audio()` is created lazily).
 
 ## Conventions
 
@@ -168,10 +195,13 @@ fade-out.
   sky filled with stars and aurora glows" by Niklas Jeromin on Pexels
   (https://www.pexels.com/photo/stunning-night-sky-filled-with-stars-and-aurora-glows-29268076/,
   Pexels free license). Credited in a code comment in `Background.tsx`; no
-  visible credit needed. All other photos are Adit's own.
+  visible credit needed. `public/og-image.jpg` is rendered from the same photo.
+  All other photos are Adit's own.
 - **Audio:** compress with **ffmpeg** (`brew install ffmpeg`), e.g.
   `ffmpeg -i in.mp3 -ac 2 -b:a 96k out.mp3` (nature beds ~96 kbps, bowl ~128k).
-  Store in `src/assets/audio/` and import. Current nature sounds are from
+  Store in `src/assets/audio/` and import. `river.mp3` is a 75 s seamless loop
+  (tail crossfaded into head with ffmpeg `acrossfade`); do the same for any
+  new looped bed. Current nature sounds are from
   **Pixabay** (no attribution required). Note: **real-person photos are
   copyrighted** — only use CC/public-domain images and credit per license, or
   use monogram avatars.
@@ -182,9 +212,12 @@ fade-out.
 - **Content style:** avoid em dashes (—) in visible copy — use commas, colons,
   or semicolons instead (JSX code comments are fine). Say "developer", not
   "engineer". The footer © year is dynamic (`new Date().getFullYear()`).
-- **Adding a blog post:** add a `.md` file in `src/content/posts/`, then register
-  it in `src/content/posts.ts` (slug, title, date, readingTime, excerpt, import
-  the markdown with `?raw`).
+- **Adding a blog post:** add a `.md` file in `src/content/posts/`, add its
+  metadata (slug, title, date, readingTime, excerpt) to
+  `src/content/postMeta.ts`, and import the markdown with `?raw` into the
+  `bodies` map in `src/content/posts.ts`. The prerendered page, sitemap entry
+  and Article JSON-LD come for free. Dates are YYYY-MM-DD and are formatted in
+  UTC (`formatDate`) so they don't shift a day in US time zones.
 - **Styling:** Tailwind utility classes only; custom colors/fonts/animations are
   defined as tokens in the `@theme` block of `src/index.css`
   (e.g. `night-950`, `aura-400`, `dawn-300`, `font-display`, `animate-aurora`).
