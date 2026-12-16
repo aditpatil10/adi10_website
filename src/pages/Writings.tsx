@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import PageTransition from '../components/PageTransition'
 import Reveal from '../components/Reveal'
-import { posts, formatDate } from '../content/posts'
+import { postMeta as posts, formatDate } from '../content/postMeta'
 
 function Writings() {
   return (

@@ -116,7 +116,7 @@ function Loader() {
       key="loader"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="pointer-events-none fixed inset-0 z-[100] bg-[#050806]"
     >
       <canvas ref={canvasRef} className="absolute inset-0" />

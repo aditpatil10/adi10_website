@@ -3,28 +3,14 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import PageTransition from '../components/PageTransition'
 import { getPost, formatDate } from '../content/posts'
+import NotFound from './NotFound'
 
 function WritingPost() {
   const { slug } = useParams()
   const post = slug ? getPost(slug) : undefined
 
-  if (!post) {
-    return (
-      <PageTransition>
-        <section className="mx-auto max-w-3xl px-6 pt-44 pb-32 text-center">
-          <h1 className="section-title text-mist-100">
-            This writing wandered off.
-          </h1>
-          <Link
-            to="/writings"
-            className="mt-8 inline-block rounded-sm text-sm text-aura-300 underline-offset-4 hover:underline"
-          >
-            ← Back to all writings
-          </Link>
-        </section>
-      </PageTransition>
-    )
-  }
+  // Unknown slug: show the real 404 view rather than a normal-looking page.
+  if (!post) return <NotFound />
 
   return (
     <PageTransition>
