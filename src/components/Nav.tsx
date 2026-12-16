@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { NavLink, Link } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 
 const links = [
   { to: '/about', label: 'About' },
@@ -8,9 +8,13 @@ const links = [
   { to: '/practices', label: 'Practices' },
 ]
 
+const EASE = [0.22, 1, 0.36, 1] as const
+
 function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -19,40 +23,68 @@ function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Close the mobile menu on Escape and hand focus back to the toggle.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  // Close the mobile menu after any navigation (incl. back/forward).
+  const [lastPath, setLastPath] = useState(pathname)
+  if (pathname !== lastPath) {
+    setLastPath(pathname)
+    setOpen(false)
+  }
+
+  const solid = scrolled || open
+
   return (
     <motion.header
-      initial={{ y: -64, opacity: 0 }}
+      initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled || open
-          ? 'border-b border-white/5 bg-night-950/90 backdrop-blur-xl'
-          : 'bg-transparent'
-      }`}
+      transition={{ duration: 0.8, ease: EASE }}
+      className="fixed inset-x-0 top-0 z-50"
     >
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+      {/* Backing glass fades in on scroll (opacity only, no layout change). */}
+      <div
+        aria-hidden
+        className={`absolute inset-0 border-b border-white/[0.06] bg-night-950/75 backdrop-blur-xl transition-opacity duration-500 ${
+          solid ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      <nav
+        aria-label="Primary"
+        className="relative mx-auto flex h-16 max-w-5xl items-center justify-between px-6 sm:h-[4.5rem]"
+      >
         <Link
           to="/"
-          className="group font-nav text-2xl font-semibold tracking-[0.16em] uppercase text-mist-100"
-          onClick={() => setOpen(false)}
+          className="group -mx-1 rounded-md px-1 font-nav text-[1.45rem] leading-none font-semibold tracking-[0.16em] text-mist-100 uppercase sm:text-2xl"
         >
           <span className="bg-gradient-to-r from-dawn-300 to-aura-300 bg-clip-text text-transparent">
             Adit
           </span>
-          <span className="text-mist-300 transition-colors group-hover:text-mist-100">
+          <span className="text-mist-300 transition-colors duration-300 group-hover:text-mist-100">
             {' '}
             Patil
           </span>
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-9 sm:flex">
+        <ul className="hidden items-center gap-1 sm:flex">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink
                 to={l.to}
                 className={({ isActive }) =>
-                  `group relative font-nav text-lg font-medium tracking-[0.18em] uppercase transition-colors ${
+                  `group relative block rounded-full px-4 py-2 font-nav text-[1.05rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300 ${
                     isActive
                       ? 'text-mist-100'
                       : 'text-mist-300 hover:text-mist-100'
@@ -62,9 +94,11 @@ function Nav() {
                 {({ isActive }) => (
                   <>
                     {l.label}
+                    {/* Underline grows from the center */}
                     <span
-                      className={`absolute -bottom-1.5 left-0 h-px bg-gradient-to-r from-dawn-400 to-aura-400 transition-all duration-300 ${
-                        isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                      aria-hidden
+                      className={`absolute inset-x-4 bottom-1 h-px origin-center bg-gradient-to-r from-dawn-400 to-aura-400 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                       }`}
                     />
                   </>
@@ -74,12 +108,15 @@ function Nav() {
           ))}
         </ul>
 
-        {/* Mobile toggle */}
+        {/* Mobile toggle: 44px tap target */}
         <button
+          ref={toggleRef}
           type="button"
-          aria-label="Toggle menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
-          className="flex flex-col gap-1.5 sm:hidden"
+          className="-mr-2.5 flex h-11 w-11 flex-col items-center justify-center gap-[6px] rounded-full sm:hidden"
         >
           <span
             className={`h-px w-6 bg-mist-100 transition-transform duration-300 ${open ? 'translate-y-[7px] rotate-45' : ''}`}
@@ -93,29 +130,49 @@ function Nav() {
         </button>
       </nav>
 
-      {/* Mobile menu */}
-      <motion.ul
+      {/* Mobile menu: inert (unfocusable, hidden from AT) while closed */}
+      <motion.div
+        id="mobile-menu"
+        inert={!open}
         initial={false}
         animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-        transition={{ duration: 0.35, ease: 'easeInOut' }}
-        className="overflow-hidden px-6 sm:hidden"
+        transition={{ duration: 0.4, ease: EASE }}
+        className="relative overflow-hidden sm:hidden"
       >
-        {links.map((l) => (
-          <li key={l.to} className="border-t border-white/5">
-            <NavLink
-              to={l.to}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `block py-3 font-nav text-xl font-medium tracking-[0.18em] uppercase ${
-                  isActive ? 'text-mist-100' : 'text-mist-300'
-                }`
-              }
+        <ul className="px-6 pt-1 pb-5">
+          {links.map((l, i) => (
+            <motion.li
+              key={l.to}
+              initial={false}
+              animate={{ opacity: open ? 1 : 0, y: open ? 0 : -6 }}
+              transition={{ duration: 0.4, delay: open ? 0.05 + i * 0.05 : 0, ease: EASE }}
+              className="border-t border-white/[0.06] first:border-t-0"
             >
-              {l.label}
-            </NavLink>
-          </li>
-        ))}
-      </motion.ul>
+              <NavLink
+                to={l.to}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  `flex min-h-12 items-center justify-between font-nav text-xl font-semibold tracking-[0.2em] uppercase transition-colors ${
+                    isActive ? 'text-mist-100' : 'text-mist-300 hover:text-mist-100'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {l.label}
+                    <span
+                      aria-hidden
+                      className={`h-1.5 w-1.5 rounded-full bg-gradient-to-br from-dawn-300 to-aura-400 transition-opacity ${
+                        isActive ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </>
+                )}
+              </NavLink>
+            </motion.li>
+          ))}
+        </ul>
+      </motion.div>
     </motion.header>
   )
 }

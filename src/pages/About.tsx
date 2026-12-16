@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion'
 import PageTransition from '../components/PageTransition'
 import Reveal from '../components/Reveal'
-import portrait from '../assets/background.jpg'
+import portrait480Avif from '../assets/portrait/adit-480.avif'
+import portrait960Avif from '../assets/portrait/adit-960.avif'
+import portrait480Webp from '../assets/portrait/adit-480.webp'
+import portrait960Webp from '../assets/portrait/adit-960.webp'
 import lakeRainier from '../assets/travel/lake-rainier.jpg'
 import mountainHike from '../assets/travel/mountain-hike.jpg'
 import iceCave from '../assets/travel/ice-cave.jpg'
@@ -66,19 +69,19 @@ const timeline = [
 function About() {
   return (
     <PageTransition>
-      <section className="mx-auto max-w-3xl px-6 pt-32 pb-24">
+      <section className="mx-auto max-w-3xl px-6 pt-36 pb-24 sm:pt-44">
         <Reveal>
-          <p className="text-sm tracking-[0.3em] text-mist-500 uppercase">
+          <p className="eyebrow">
             About
           </p>
-          <h1 className="mt-4 font-display text-4xl leading-tight font-light sm:text-5xl">
+          <h1 className="page-title mt-5">
             A developer learning to{' '}
             <span className="text-aurora">watch his own mind.</span>
           </h1>
         </Reveal>
 
         {/* Portrait + opening */}
-        <div className="mt-12 flex flex-col items-center gap-10 sm:flex-row sm:items-start">
+        <div className="mt-14 flex flex-col items-center gap-10 sm:flex-row sm:items-start sm:gap-12">
           <Reveal delay={0.1} className="shrink-0">
             <motion.div
               animate={{ y: [0, -10, 0] }}
@@ -86,17 +89,32 @@ function About() {
               className="relative"
             >
               {/* Aura glow behind the portrait */}
-              <div className="absolute -inset-4 rounded-full bg-gradient-to-br from-dawn-400/30 via-aura-400/30 to-sky-soft/20 blur-2xl" />
-              <img
-                src={portrait}
-                alt="Adit Patil"
-                className="relative h-44 w-44 rounded-full border border-white/10 object-cover shadow-[0_0_50px_-12px_var(--color-aura-500)] sm:h-52 sm:w-52"
-              />
+              <div className="absolute -inset-4 transform-gpu rounded-full bg-gradient-to-br from-dawn-400/30 via-aura-400/30 to-sky-soft/20 blur-2xl" />
+              {/* Thin dawn-to-aura ring around the portrait */}
+              <div className="relative rounded-full bg-gradient-to-br from-dawn-300/60 via-white/10 to-aura-400/60 p-px">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet={`${portrait480Avif} 480w, ${portrait960Avif} 960w`}
+                    sizes="(min-width: 640px) 280px, 240px"
+                  />
+                  <img
+                    src={portrait480Webp}
+                    srcSet={`${portrait480Webp} 480w, ${portrait960Webp} 960w`}
+                    sizes="(min-width: 640px) 280px, 240px"
+                    alt="Adit Patil"
+                    width={480}
+                    height={360}
+                    decoding="async"
+                    className="block h-44 w-44 rounded-full object-cover shadow-[0_0_50px_-12px_var(--color-aura-500)] sm:h-52 sm:w-52"
+                  />
+                </picture>
+              </div>
             </motion.div>
           </Reveal>
 
           <Reveal delay={0.2}>
-            <div className="space-y-6 text-lg leading-relaxed text-mist-300">
+            <div className="max-w-[36rem] space-y-6 text-[1.0625rem] leading-[1.8] text-mist-300 sm:text-lg">
               <p>
               I&rsquo;m Adit Patil. By trade I build software: systems, logic,
               the satisfying click of a problem solved. But the thread running
@@ -111,7 +129,7 @@ function About() {
               third person. This site is my notebook for that exploration:
               honest, unfinished, and written as much for me as for you.
             </p>
-            <p className="font-display text-xl text-mist-100 italic">
+            <p className="border-l border-dawn-400/40 pl-5 font-display text-xl leading-snug font-light text-mist-100 italic sm:text-[1.35rem]">
               I don&rsquo;t have answers. I have a practice, a curiosity, and a
               willingness to keep looking.
             </p>
@@ -120,14 +138,14 @@ function About() {
         </div>
 
         {/* Mini timeline */}
-        <div className="mt-16 space-y-px">
+        <div className="mt-20 border-b border-white/[0.07]">
           {timeline.map((t, i) => (
             <Reveal key={t.year} delay={i * 0.1}>
-              <div className="group flex gap-6 border-t border-white/8 py-6">
-                <div className="w-24 shrink-0 font-display text-sm text-aura-300">
+              <div className="flex flex-col gap-1.5 border-t border-white/[0.07] py-6 sm:flex-row sm:gap-8">
+                <div className="shrink-0 font-display text-[0.95rem] text-aura-300 italic sm:w-28">
                   {t.year}
                 </div>
-                <p className="text-mist-300">{t.text}</p>
+                <p className="leading-relaxed text-mist-300">{t.text}</p>
               </div>
             </Reveal>
           ))}
@@ -135,16 +153,16 @@ function About() {
       </section>
 
       {/* Traveler */}
-      <section className="mx-auto max-w-5xl px-6 pb-32">
+      <section className="mx-auto max-w-5xl px-6 pt-8 pb-36">
         <Reveal>
-          <p className="text-sm tracking-[0.3em] text-mist-500 uppercase">
+          <p className="eyebrow">
             The wanderer
           </p>
-          <h2 className="mt-4 font-display text-3xl leading-tight font-light sm:text-4xl">
+          <h2 className="section-title mt-5">
             The same curiosity, turned{' '}
             <span className="text-aurora">outward.</span>
           </h2>
-          <p className="mt-5 max-w-xl text-mist-300">
+          <p className="lede mt-6">
             When I&rsquo;m not sitting still, I&rsquo;m usually somewhere far
             from home: under the sea, inside a glacier, or on a ridge at first
             light. Travel is just meditation with the eyes open: the same act of
@@ -153,21 +171,21 @@ function About() {
           </p>
         </Reveal>
 
-        <div className="mt-16 space-y-20 sm:space-y-28">
+        <div className="mt-20 space-y-20 sm:space-y-32">
           {aspects.map((a, i) => {
             const imageRight = i % 2 === 1
             return (
               <div
                 key={a.label}
-                className="grid items-center gap-8 sm:grid-cols-2 sm:gap-12"
+                className="grid items-center gap-8 sm:grid-cols-2 sm:gap-14"
               >
                 {/* Image */}
                 <motion.figure
-                  initial={{ opacity: 0, x: imageRight ? 40 : -40 }}
+                  initial={{ opacity: 0, x: imageRight ? 24 : -24 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
-                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                  className={`group relative overflow-hidden rounded-3xl border border-white/8 ${
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  className={`group relative overflow-hidden rounded-[1.75rem] border border-white/[0.08] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] ${
                     imageRight ? 'sm:order-2' : ''
                   }`}
                 >
@@ -177,13 +195,13 @@ function About() {
                     src={a.src}
                     alt={a.label}
                     loading="lazy"
-                    className="h-full max-h-[28rem] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="h-full max-h-[28rem] w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                   />
                 </motion.figure>
 
                 {/* Text */}
                 <motion.div
-                  initial={{ opacity: 0, x: imageRight ? -40 : 40 }}
+                  initial={{ opacity: 0, x: imageRight ? -24 : 24 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
                   transition={{
@@ -193,13 +211,13 @@ function About() {
                   }}
                   className={imageRight ? 'sm:order-1' : ''}
                 >
-                  <p className="text-xs tracking-[0.3em] text-aura-300 uppercase">
+                  <p className="eyebrow text-aura-300">
                     {a.label}
                   </p>
-                  <h3 className="mt-3 font-display text-2xl leading-snug font-light text-mist-100 sm:text-3xl">
+                  <h3 className="mt-4 font-display text-[1.6rem] leading-[1.2] font-light tracking-[-0.01em] text-mist-100 sm:text-[2rem]">
                     {a.title}
                   </h3>
-                  <p className="mt-4 leading-relaxed text-mist-300">{a.body}</p>
+                  <p className="mt-5 max-w-[34rem] leading-[1.8] text-mist-300">{a.body}</p>
                 </motion.div>
               </div>
             )

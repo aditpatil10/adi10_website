@@ -69,13 +69,13 @@ function QuoteCard() {
     <figure
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="flex items-center gap-2 rounded-3xl border border-white/8 bg-night-800 px-3 py-8 backdrop-blur-sm sm:gap-4 sm:px-5"
+      className="surface flex items-center gap-1 rounded-[1.75rem] px-2 py-9 sm:gap-4 sm:px-5 sm:py-11"
     >
       <button
         type="button"
         onClick={() => go(-1)}
         aria-label="Previous quote"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-mist-500 transition-colors hover:text-mist-100"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-mist-500 transition-colors duration-300 hover:bg-white/[0.05] hover:text-mist-100"
       >
         <svg
           viewBox="0 0 24 24"
@@ -85,6 +85,7 @@ function QuoteCard() {
           strokeLinecap="round"
           strokeLinejoin="round"
           className="h-5 w-5"
+          aria-hidden
         >
           <path d="m15 6-6 6 6 6" />
         </svg>
@@ -100,10 +101,10 @@ function QuoteCard() {
             exit={{ opacity: 0, x: dir * -28 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <blockquote className="font-display text-xl leading-relaxed font-light text-mist-100 italic sm:text-2xl">
+            <blockquote className="font-display text-[1.3rem] leading-[1.45] font-light tracking-[-0.005em] text-mist-100 italic sm:text-[1.6rem]">
               “{v.quote}”
             </blockquote>
-            <figcaption className="mt-4 text-sm tracking-wide text-aura-300">
+            <figcaption className="mt-5 text-sm tracking-[0.04em] text-dawn-300">
               {v.author}
               {v.source && (
                 <>
@@ -112,7 +113,7 @@ function QuoteCard() {
               )}
             </figcaption>
             {v.note && (
-              <p className="mt-6 text-sm leading-relaxed text-mist-300">
+              <p className="mt-6 border-t border-white/[0.07] pt-5 text-[0.95rem] leading-[1.75] text-mist-300">
                 {v.note}
               </p>
             )}
@@ -120,12 +121,12 @@ function QuoteCard() {
         </AnimatePresence>
 
         {/* Progress dots */}
-        <div className="mt-7 flex gap-1.5">
+        <div aria-hidden className="mt-7 flex gap-1.5">
           {voices.map((_, idx) => (
             <span
               key={idx}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                idx === i ? 'w-4 bg-aura-400' : 'w-1.5 bg-white/15'
+                idx === i ? 'w-5 bg-gradient-to-r from-dawn-300 to-aura-400' : 'w-1.5 bg-white/15'
               }`}
             />
           ))}
@@ -136,7 +137,7 @@ function QuoteCard() {
         type="button"
         onClick={() => go(1)}
         aria-label="Next quote"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-mist-500 transition-colors hover:text-mist-100"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-mist-500 transition-colors duration-300 hover:bg-white/[0.05] hover:text-mist-100"
       >
         <svg
           viewBox="0 0 24 24"
@@ -146,6 +147,7 @@ function QuoteCard() {
           strokeLinecap="round"
           strokeLinejoin="round"
           className="h-5 w-5"
+          aria-hidden
         >
           <path d="m9 6 6 6-6 6" />
         </svg>

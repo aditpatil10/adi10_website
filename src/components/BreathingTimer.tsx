@@ -77,6 +77,10 @@ function phaseScale(patternLen: number, index: number) {
   return index === 1 ? 1 : 0.55
 }
 
+/* Session clock. Kept outside the component so the React Compiler's purity
+   check doesn't mistake the Begin handler for render-time work. */
+const now = () => performance.now()
+
 /* Progress ring geometry. */
 const RING_R = 140
 const RING_C = 2 * Math.PI * RING_R
@@ -307,6 +311,9 @@ function BreathingTimer() {
     return () => {
       if (timer.current) window.clearTimeout(timer.current)
     }
+    // Cue helpers are recreated every render; listing them would restart the
+    // phase timer on each render. Only phase/pattern changes should re-run this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, phase, phaseCount, pattern])
 
   /* Session clock → progress ring + completion. */
@@ -328,6 +335,9 @@ function BreathingTimer() {
       }
     }, 200)
     return () => window.clearInterval(id)
+    // Runs once per session start; minutes/audio helpers are read at completion
+    // and must not restart the session clock when they change identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, sessionMs])
 
   const reset = () => {
@@ -348,7 +358,7 @@ function BreathingTimer() {
     setPhase(0)
     setCount(0)
     setElapsedMs(0)
-    startRef.current = performance.now()
+    startRef.current = now()
     setRunning(true)
     // Unlock audio within this tap: guiding bells (Web Audio) always play, and
     // prime the completion bowl so it can ring later (needed on iOS).
@@ -383,7 +393,7 @@ function BreathingTimer() {
     <div className="flex flex-col items-center gap-7">
       {/* Pattern selector */}
       <div className="flex flex-col items-center gap-3">
-        <p className="text-xs tracking-[0.2em] text-mist-500 uppercase">
+        <p className="eyebrow text-[0.8rem]">
           How are you feeling?
         </p>
         <div className="flex flex-wrap justify-center gap-2">
@@ -395,14 +405,15 @@ function BreathingTimer() {
                 setPatternKey(key)
                 reset()
               }}
-              className={`flex flex-col items-center gap-0.5 rounded-2xl border px-5 py-2.5 transition-colors ${
+              aria-pressed={patternKey === key}
+              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl border px-5 py-2.5 transition-[color,background-color,border-color,box-shadow] duration-300 ${
                 patternKey === key
-                  ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                  : 'border-white/10 text-mist-500 hover:text-mist-100'
+                  ? 'border-aura-300/50 bg-aura-500/15 text-mist-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_-14px_var(--color-aura-500)]'
+                  : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
               }`}
             >
               <span className="text-sm tracking-wide">{patterns[key].use}</span>
-              <span className="text-[10px] tracking-wide text-mist-500">
+              <span className="text-[11px] tracking-[0.04em] text-mist-500">
                 {patterns[key].label}
               </span>
             </button>
@@ -427,7 +438,7 @@ function BreathingTimer() {
             </li>
           ))}
         </ol>
-        <p className="text-center font-lede text-base leading-relaxed text-mist-300 italic">
+        <p className="text-center font-lede text-[1.05rem] leading-[1.7] text-mist-300 italic">
           {pattern.desc}
         </p>
       </div>
@@ -442,10 +453,11 @@ function BreathingTimer() {
               setMinutes(m)
               reset()
             }}
-            className={`rounded-full border px-3.5 py-1.5 text-xs tracking-wide transition-colors ${
+            aria-pressed={minutes === m}
+            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
               minutes === m
-                ? 'border-dawn-400/60 bg-dawn-500/15 text-mist-100'
-                : 'border-white/10 text-mist-500 hover:text-mist-100'
+                ? 'border-dawn-400/50 bg-dawn-500/15 text-mist-100'
+                : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
             }`}
           >
             {m} min
@@ -465,7 +477,7 @@ function BreathingTimer() {
           }
         }}
         aria-label={running ? 'Stop session' : 'Start session'}
-        className="relative flex h-72 w-72 cursor-pointer items-center justify-center rounded-full select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-400/60"
+        className="relative flex h-72 w-72 cursor-pointer items-center justify-center rounded-full select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-300/70 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
       >
         {/* Progress ring */}
         <svg
@@ -521,7 +533,7 @@ function BreathingTimer() {
         <button
           type="button"
           onClick={toggle}
-          className="rounded-full border border-white/15 bg-white/5 px-8 py-2.5 text-sm tracking-wide text-mist-100 backdrop-blur transition-all hover:border-aura-400/60 hover:bg-aura-500/10"
+          className="btn-ghost px-9"
         >
           Stop
         </button>
@@ -535,10 +547,10 @@ function BreathingTimer() {
             type="button"
             onClick={() => setMusic(true)}
             aria-pressed={soundOn}
-            className={`rounded-full border px-4 py-1.5 text-xs tracking-wide transition-colors ${
+            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
               soundOn
                 ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                : 'border-white/10 text-mist-500 hover:text-mist-100'
+                : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
             }`}
           >
             With music
@@ -547,10 +559,10 @@ function BreathingTimer() {
             type="button"
             onClick={() => setMusic(false)}
             aria-pressed={!soundOn}
-            className={`rounded-full border px-4 py-1.5 text-xs tracking-wide transition-colors ${
+            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
               !soundOn
                 ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                : 'border-white/10 text-mist-500 hover:text-mist-100'
+                : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
             }`}
           >
             Without music
@@ -568,10 +580,10 @@ function BreathingTimer() {
                   onClick={() => selectBed(key)}
                   aria-label={beds[key].label}
                   aria-pressed={bed === key}
-                  className={`flex w-16 flex-col items-center gap-1 rounded-xl border px-2 py-2 transition-colors ${
+                  className={`flex w-16 flex-col items-center gap-1 rounded-xl border px-2 py-2 transition-[color,background-color,border-color] duration-300 ${
                     bed === key
                       ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                      : 'border-white/10 text-mist-500 hover:text-mist-100'
+                      : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
                   }`}
                 >
                   <svg
@@ -610,7 +622,7 @@ function BreathingTimer() {
 
       {/* Practice history */}
       {stats.totalSessions > 0 && (
-        <div className="flex flex-col items-center gap-3 border-t border-white/8 pt-6">
+        <div className="flex flex-col items-center gap-3 border-t border-white/[0.07] px-6 pt-7">
           <div className="flex items-center gap-6 sm:gap-8">
             <div className="flex flex-col items-center">
               <div className="flex items-center gap-1.5 text-dawn-300">

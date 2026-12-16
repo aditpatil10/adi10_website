@@ -48,9 +48,14 @@ const socials: Social[] = [
 
 function Footer() {
   return (
-    <footer className="relative z-10 border-t border-white/5 px-6 py-12">
+    <footer className="relative z-10 px-6 pt-14 pb-10">
+      {/* Soft gradient rule instead of a hard border */}
+      <div
+        aria-hidden
+        className="mx-auto mb-12 h-px max-w-5xl bg-gradient-to-r from-transparent via-white/12 to-transparent"
+      />
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-8 sm:flex-row">
-        <p className="font-display text-mist-300 italic">
+        <p className="text-center font-display text-[1.05rem] font-light text-mist-300 italic sm:text-left">
           “The quieter you become, the more you are able to hear.”
         </p>
 
@@ -63,7 +68,7 @@ function Footer() {
               rel="noreferrer"
               aria-label={s.label}
               title={s.label}
-              className="group flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-mist-500 transition-all duration-300 hover:-translate-y-0.5 hover:border-aura-400/50 hover:text-mist-100"
+              className="group flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-night-950/30 text-mist-500 transition-[transform,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-aura-300/40 hover:text-mist-100"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -72,7 +77,8 @@ function Footer() {
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-5 w-5"
+                className="h-[1.15rem] w-[1.15rem]"
+                aria-hidden
               >
                 {s.icon}
               </svg>
@@ -81,7 +87,7 @@ function Footer() {
         </div>
       </div>
 
-      <p className="mx-auto mt-8 max-w-5xl text-center text-xs text-mist-500/60 sm:text-left">
+      <p className="mx-auto mt-10 max-w-5xl text-center text-xs tracking-[0.04em] text-mist-500/70 sm:text-left">
         © {new Date().getFullYear()} Adit Patil
       </p>
     </footer>
