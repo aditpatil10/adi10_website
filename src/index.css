@@ -8,6 +8,7 @@
   --color-night-900: #0c0b16;
   --color-night-800: #14122440;
   --color-night-700: #1d1b30;
+  --color-night-600: #2a2742;
 
   --color-dawn-300: #f6d9a8;
   --color-dawn-400: #ecc07e;
@@ -35,6 +36,9 @@
   --animate-twinkle: twinkle 4s ease-in-out infinite;
   --animate-shimmer: shimmer 8s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
+
+  /* Motion: one shared easing curve so every transition feels related. */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes aurora {
@@ -90,29 +94,58 @@
 /* ----------------------------------------------------------------------------
    Base
    ------------------------------------------------------------------------- */
-html {
-  scroll-behavior: smooth;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    /* Keep anchored content clear of the fixed header. */
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
 
-html,
-body,
-#root {
-  min-height: 100%;
-}
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
 
-body {
-  margin: 0;
-  background-color: var(--color-night-950);
-  color: var(--color-mist-100);
-  font-family: var(--font-sans);
-  font-weight: 300;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+  body {
+    margin: 0;
+    background-color: var(--color-night-950);
+    color: var(--color-mist-100);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern', 'liga', 'calt';
+  }
 
-::selection {
-  background: var(--color-aura-500);
-  color: white;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    /* Fraunces: let the optical-size axis follow the rendered size. */
+    font-optical-sizing: auto;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-aura-500) 70%, transparent);
+    color: white;
+  }
+
+  /* Shared, calm focus ring for every interactive element (keyboard only). */
+  :focus-visible {
+    outline: 2px solid var(--color-aura-300);
+    outline-offset: 3px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 /* Animated gradient text used for hero headings */
@@ -129,6 +162,142 @@ body {
   background-clip: text;
   color: transparent;
   animation: var(--animate-shimmer);
+  /* Keep descenders inside the clipped background. */
+  padding-bottom: 0.06em;
+}
+
+/* ----------------------------------------------------------------------------
+   Shared building blocks (Tailwind v4 custom utilities)
+   ------------------------------------------------------------------------- */
+
+/* Small section label above a page title. */
+@utility eyebrow {
+  font-family: var(--font-nav);
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-mist-500);
+}
+
+/* Page title: one fluid size shared by About, Writings and Practices. */
+@utility page-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.35rem, 1.6rem + 3.2vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+}
+
+/* Section title, one step down. */
+@utility section-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+
+/* Intro paragraph under a title. */
+@utility lede {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--color-mist-300);
+  max-width: 36rem;
+}
+
+/* Glass panel used for cards. Opaque enough to read without backdrop blur,
+   so scrolling over the fixed backdrop stays cheap. */
+@utility surface {
+  position: relative;
+  border: 1px solid rgb(255 255 255 / 0.075);
+  background-color: color-mix(in oklab, var(--color-night-900) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 24px 60px -32px rgb(0 0 0 / 0.85);
+}
+
+/* Primary call to action: dawn → aura gradient pill. */
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.875rem;
+  padding-inline: 1.75rem;
+  border-radius: 9999px;
+  background-image: linear-gradient(
+    100deg,
+    var(--color-dawn-300),
+    var(--color-dawn-400) 35%,
+    var(--color-aura-400)
+  );
+  color: var(--color-night-950);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 10px 30px -12px color-mix(in oklab, var(--color-aura-500) 70%, transparent);
+  transition:
+    transform 0.35s var(--ease-calm),
+    box-shadow 0.35s var(--ease-calm),
+    filter 0.35s var(--ease-calm);
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 16px 40px -12px color-mix(in oklab, var(--color-aura-500) 85%, transparent);
+  }
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Secondary call to action: quiet outlined pill. */
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.875rem;
+  padding-inline: 1.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background-color: rgb(255 255 255 / 0.04);
+  color: var(--color-mist-100);
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  transition:
+    border-color 0.35s var(--ease-calm),
+    background-color 0.35s var(--ease-calm),
+    transform 0.35s var(--ease-calm);
+  &:hover {
+    border-color: color-mix(in oklab, var(--color-aura-300) 55%, transparent);
+    background-color: color-mix(in oklab, var(--color-aura-500) 10%, transparent);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Skip link: hidden until focused by keyboard. */
+@utility skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 200;
+  padding: 0.625rem 1.125rem;
+  border-radius: 9999px;
+  background: var(--color-mist-100);
+  color: var(--color-night-950);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform 0.25s var(--ease-calm);
+  &:focus-visible {
+    transform: translateY(0);
+  }
 }
 
 /* Thin custom scrollbar to keep the calm aesthetic */
@@ -141,6 +310,9 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--color-night-700);
   border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-night-600);
 }
 
 /* Respect reduced-motion preferences */

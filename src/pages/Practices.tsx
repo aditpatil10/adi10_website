@@ -25,16 +25,16 @@ const resources = [
 function Practices() {
   return (
     <PageTransition>
-      <section className="mx-auto max-w-3xl px-6 pt-32 pb-16">
+      <section className="mx-auto max-w-3xl px-6 pt-36 pb-14 sm:pt-44">
         <Reveal>
-          <p className="text-sm tracking-[0.3em] text-mist-500 uppercase">
+          <p className="eyebrow">
             Practices
           </p>
-          <h1 className="mt-4 font-display text-4xl leading-tight font-light sm:text-5xl">
+          <h1 className="page-title mt-5">
             Sit with me for{' '}
             <span className="text-aurora">a few breaths.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-mist-300">
+          <p className="lede mt-6">
             The mind settles fastest through the body. Choose a rhythm below and
             let the orb pace your breathing: in as it grows, out as it shrinks.
           </p>
@@ -44,7 +44,7 @@ function Practices() {
       {/* Breathing tool */}
       <Reveal>
         <section className="mx-auto max-w-3xl px-6 pb-16">
-          <div className="rounded-3xl border border-white/8 bg-night-800 px-6 py-14 backdrop-blur-sm">
+          <div className="surface rounded-[1.75rem] bg-night-900/60 px-5 py-12 backdrop-blur-md sm:px-10 sm:py-16">
             <BreathingTimer />
           </div>
         </section>
@@ -52,26 +52,26 @@ function Practices() {
 
       {/* Voices on breath & consciousness — rotating quotes */}
       <Reveal>
-        <section className="mx-auto max-w-3xl px-6 pb-24">
+        <section className="mx-auto max-w-3xl px-6 pb-28">
           <QuoteCard />
         </section>
       </Reveal>
 
       {/* Resource list */}
-      <section className="mx-auto max-w-3xl px-6 pb-32">
+      <section className="mx-auto max-w-3xl px-6 pb-36">
         <Reveal>
-          <h2 className="font-display text-2xl font-light text-mist-100">
+          <h2 className="section-title text-mist-100">
             Ways in
           </h2>
         </Reveal>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {resources.map((r, i) => (
-            <Reveal key={r.title} delay={i * 0.08}>
-              <div className="h-full rounded-2xl border border-white/8 bg-night-800 p-6 transition-colors hover:border-aura-400/30">
-                <h3 className="font-display text-lg text-mist-100">
+            <Reveal key={r.title} delay={i * 0.06} className="h-full">
+              <div className="surface h-full rounded-[1.25rem] p-6 sm:p-7">
+                <h3 className="font-display text-xl font-light tracking-[-0.005em] text-mist-100">
                   {r.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist-500">
+                <p className="mt-2.5 text-[0.95rem] leading-relaxed text-mist-300">
                   {r.body}
                 </p>
               </div>
