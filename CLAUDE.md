@@ -24,7 +24,7 @@ src/
   main.tsx           # BrowserRouter entry
   index.css          # Tailwind import + @theme design tokens + keyframes
   components/
-    Background.tsx     # fixed aurora blobs + starfield (GPU-composited)
+    Background.tsx     # fixed night-sky photo + aurora glows + starfield (GPU-composited)
     Loader.tsx         # intro loader: binary "Matrix" digital rain on canvas
     Nav.tsx            # fixed header, desktop + mobile menu
     Footer.tsx         # social links + dynamic © year
@@ -40,7 +40,9 @@ src/
     posts.ts         # blog post registry (metadata + imported markdown)
     posts/*.md       # blog post bodies (imported with ?raw)
   assets/
-    *.jpg            # hero (home-hero-times-square), portrait (background)
+    bg/              # site-wide backdrop: night-aurora-{1280,1920,2560}.{avif,webp}
+    hero/            # Home hero: times-square-{1280,1920,2400}.{avif,webp}
+    portrait/        # About portrait: adit-{480,960}.{avif,webp}
     travel/*.jpg     # About-page gallery photos
     audio/*.mp3      # waves, rain, river, bowl (Practices sounds)
 public/
@@ -155,10 +157,18 @@ fade-out.
 
 ## Conventions
 
-- **Images:** optimize before committing. Resize/compress with ImageMagick, e.g.
+- **Images:** optimize before committing. Large photos ship as responsive
+  AVIF + WebP sets (several widths) rendered with `<picture>` / `srcSet`, AVIF
+  first. Resize/compress with ImageMagick or sharp, e.g.
   `magick in.jpg -resize 2400x -quality 80 -strip out.jpg`. Keep hero/background
   images under ~1 MB. Store under `src/assets/` and import them (Vite hashes
-  them) rather than putting them in `public/`.
+  them) rather than putting them in `public/`. The Home hero is an `<img
+  fetchpriority="high">` inside the hero section (not a CSS background).
+- **Image credits:** backdrop `src/assets/bg/night-aurora-*` is "Stunning night
+  sky filled with stars and aurora glows" by Niklas Jeromin on Pexels
+  (https://www.pexels.com/photo/stunning-night-sky-filled-with-stars-and-aurora-glows-29268076/,
+  Pexels free license). Credited in a code comment in `Background.tsx`; no
+  visible credit needed. All other photos are Adit's own.
 - **Audio:** compress with **ffmpeg** (`brew install ffmpeg`), e.g.
   `ffmpeg -i in.mp3 -ac 2 -b:a 96k out.mp3` (nature beds ~96 kbps, bowl ~128k).
   Store in `src/assets/audio/` and import. Current nature sounds are from
@@ -178,6 +188,13 @@ fade-out.
 - **Styling:** Tailwind utility classes only; custom colors/fonts/animations are
   defined as tokens in the `@theme` block of `src/index.css`
   (e.g. `night-950`, `aura-400`, `dawn-300`, `font-display`, `animate-aurora`).
+  Shared building blocks are `@utility` classes in the same file: `eyebrow`,
+  `page-title`, `section-title`, `lede`, `surface` (card/panel), `btn-primary`,
+  `btn-ghost`, `skip-link`. Reuse them instead of re-deriving sizes per page.
+- **Accessibility / motion:** the app is wrapped in framer-motion
+  `MotionConfig reducedMotion="user"`; a global `:focus-visible` ring lives in
+  `index.css`; the mobile menu uses `aria-expanded`/`aria-controls`, closes on
+  Escape and is `inert` while closed. Keep these when editing.
 - **Safari performance:** avoid per-draw `ctx.shadowBlur` on canvas (very slow),
   and keep large blurred elements GPU-composited (`transform-gpu`,
   `will-change:transform`, translate-only animation) — the `Background` aurora
