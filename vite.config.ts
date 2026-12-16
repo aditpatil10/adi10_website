@@ -105,4 +105,20 @@ export default defineConfig({
   // Served from the custom domain https://aditpatil.com/ (CNAME), so root base.
   base: '/',
   plugins: [react(), tailwindcss(), seoHead(), spaFallback(), staticRoutes()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Long-lived vendor chunks: they change far less often than app code.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|cookie|set-cookie-parser)[\\/]/,
+            },
+            { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 })
