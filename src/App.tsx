@@ -6,6 +6,7 @@ import Loader from './components/Loader'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
+import { useRouteMeta } from './lib/useRouteMeta'
 import Home from './pages/Home'
 import About from './pages/About'
 import Writings from './pages/Writings'
@@ -16,6 +17,7 @@ import NotFound from './pages/NotFound'
 function App() {
   const location = useLocation()
   const [loading, setLoading] = useState(true)
+  useRouteMeta(location.pathname)
 
   useEffect(() => {
     // Keep the loader up for a calm minimum, but never past a hard cap, and
