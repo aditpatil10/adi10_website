@@ -10,6 +10,7 @@ import {
   effectiveStreak,
   type PracticeStats,
 } from '../lib/practiceStats'
+import { readStorage, writeStorage } from '../lib/storage'
 
 /* Breathing patterns: phase durations in seconds. */
 const patterns = {
@@ -120,8 +121,7 @@ function BreathingTimer() {
   const [soundOn, setSoundOn] = useState(false)
   const [stats, setStats] = useState<PracticeStats>(() => loadStats())
   const [bed, setBed] = useState<BedKey>(() => {
-    if (typeof localStorage === 'undefined') return 'waves'
-    const saved = localStorage.getItem('bt-bed')
+    const saved = readStorage('bt-bed')
     return saved && saved in beds ? (saved as BedKey) : 'waves'
   })
 
@@ -133,6 +133,8 @@ function BreathingTimer() {
   const fadeRef = useRef<number | null>(null)
   const curBedRef = useRef<BedKey | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
+  // Live bell oscillators, so they can be silenced immediately on unmount.
+  const oscsRef = useRef<Set<OscillatorNode>>(new Set())
 
   const pattern = patterns[patternKey]
   const phaseCount = pattern.phases.length
@@ -212,11 +214,37 @@ function BreathingTimer() {
     void a.play().catch(() => {})
   }
 
-  // Stop any audio when leaving the page.
+  // Leaving the page: silence everything at once and release audio resources.
   useEffect(() => {
+    const oscs = oscsRef.current
     return () => {
+      if (timer.current) window.clearTimeout(timer.current)
+      timer.current = null
       if (fadeRef.current) window.clearInterval(fadeRef.current)
-      bedElRef.current?.pause()
+      fadeRef.current = null
+
+      for (const a of [bedElRef.current, bowlElRef.current]) {
+        if (!a) continue
+        a.pause()
+        a.removeAttribute('src')
+        a.load() // abort any in-flight download
+      }
+      bedElRef.current = null
+      bowlElRef.current = null
+      curBedRef.current = null
+
+      for (const osc of oscs) {
+        try {
+          osc.stop()
+        } catch {
+          /* already stopped */
+        }
+      }
+      oscs.clear()
+
+      const ctx = audioCtxRef.current
+      audioCtxRef.current = null
+      if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {})
     }
   }, [])
 
@@ -265,6 +293,8 @@ function BreathingTimer() {
       g.connect(lp)
       osc.start(now)
       osc.stop(now + attack + release + 0.1)
+      oscsRef.current.add(osc)
+      osc.onended = () => oscsRef.current.delete(osc)
     }
   }
 
@@ -380,7 +410,7 @@ function BreathingTimer() {
 
   const selectBed = (key: BedKey) => {
     setBed(key)
-    if (typeof localStorage !== 'undefined') localStorage.setItem('bt-bed', key)
+    writeStorage('bt-bed', key)
     if (running && soundOn) playBed(key)
   }
 

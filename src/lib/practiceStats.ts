@@ -3,6 +3,8 @@
  * Tracks a daily streak, total minutes, and total sessions. No backend.
  */
 
+import { readStorage, writeStorage } from './storage'
+
 export type PracticeStats = {
   totalMinutes: number
   totalSessions: number
@@ -37,10 +39,9 @@ function daysBetween(a: string, b: string): number {
 }
 
 export function loadStats(): PracticeStats {
-  if (typeof localStorage === 'undefined') return { ...EMPTY }
+  const raw = readStorage(KEY)
+  if (!raw) return { ...EMPTY }
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return { ...EMPTY }
     return { ...EMPTY, ...(JSON.parse(raw) as Partial<PracticeStats>) }
   } catch {
     return { ...EMPTY }
@@ -66,13 +67,7 @@ export function recordSession(minutes: number): PracticeStats {
   s.lastDate = today
   s.best = Math.max(s.best, s.streak)
 
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(s))
-    } catch {
-      /* ignore quota / privacy-mode failures */
-    }
-  }
+  writeStorage(KEY, JSON.stringify(s))
   return s
 }
 
