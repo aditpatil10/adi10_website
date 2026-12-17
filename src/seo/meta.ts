@@ -52,6 +52,13 @@ const PAGES: RouteMeta[] = [
     type: 'website',
   },
   {
+    path: '/bookshelf',
+    title: 'Bookshelf · Adit Patil',
+    description:
+      'Books that shaped how I think about mind, reality, and freedom: consciousness, philosophy, science, and habits, each with a short takeaway.',
+    type: 'website',
+  },
+  {
     path: '/practices',
     title: 'Practices · Adit Patil',
     description:

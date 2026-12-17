@@ -26,7 +26,7 @@ src/
   components/
     Background.tsx     # fixed night-sky photo + aurora glows + starfield (GPU-composited)
     Loader.tsx         # intro loader: binary "Matrix" digital rain on canvas
-    Nav.tsx            # fixed header, desktop + mobile menu
+    Nav.tsx            # fixed header; desktop links from md up, mobile menu below
     Footer.tsx         # social links + dynamic © year
     Reveal.tsx         # scroll-in fade/lift wrapper (whileInView once)
     PageTransition.tsx # per-route enter/exit animation
@@ -41,16 +41,18 @@ src/
   seo/
     meta.ts            # per-route SEO metadata + head tags + JSON-LD (shared
                        # by the app and the build-time prerender)
-  pages/             # Home, About, Writings, WritingPost, Practices, NotFound
+  pages/             # Home, About, Writings, WritingPost, Bookshelf, Practices, NotFound
   content/
     postMeta.ts      # post metadata (no markdown) + formatDate; Node-safe
     posts.ts         # attaches markdown bodies to postMeta
     posts/*.md       # blog post bodies (imported with ?raw)
+    books.ts         # Bookshelf data: Book type, categories, books array
   assets/
     bg/              # site-wide backdrop: night-aurora-{1280,1920,2560}.{avif,webp}
     hero/            # Home hero: times-square-{1280,1920,2400}.{avif,webp}
     portrait/        # About portrait: adit-{480,960}.{avif,webp}
     travel/*.jpg     # About-page gallery photos
+    books/*.webp     # Bookshelf covers (optional per book, ~300-360px wide)
     audio/*.mp3      # waves, rain, river, bowl (Practices sounds)
 public/
   CNAME              # custom domain: aditpatil.com (MUST stay here)
@@ -112,7 +114,7 @@ deploy step — pushing to `main` IS the deploy.
   `dist/`. Don't delete it or the custom domain breaks.
 - **Prerendered routes / SEO:** the `static-routes` plugin writes
   `dist/<route>.html` and `dist/<route>/index.html` for `/about`, `/writings`,
-  `/practices` and every post, each with its own title, description,
+  `/bookshelf`, `/practices` and every post, each with its own title, description,
   canonical, Open Graph, Twitter card and JSON-LD baked in (from
   `src/seo/meta.ts`), so real routes return HTTP 200. It also writes
   `dist/sitemap.xml`. A new page needs an entry in `src/seo/meta.ts`; new posts
@@ -157,6 +159,16 @@ The most iterated-on part of the site. The breathing tool:
   session.
 - Below the tool: a **rotating QuoteCard**.
 
+### Bookshelf (`pages/Bookshelf.tsx`)
+
+Books with a one or two line takeaway each, filterable by category pills
+(`aria-pressed` buttons) in a 2-column grid (1 column on mobile). **To add or
+remove a book, edit `src/content/books.ts` only**: add or delete one object in
+the `books` array. `cover` is optional; drop an optimized `.webp` in
+`src/assets/books/` and import it in `books.ts`. Books without a cover get a
+typographic fallback cover automatically. Categories live in the `categories`
+array in the same file. No em dashes in takeaways.
+
 ### QuoteCard (`components/QuoteCard.tsx`)
 
 Rotating verified quotes on breath & consciousness (Nestor, Tolle, Sadhguru,
@@ -175,8 +187,8 @@ window load. The app renders underneath immediately, and the overlay is
 
 ### Speed
 
-Only Home is in the entry bundle; About, Writings, WritingPost, Practices and
-NotFound are `React.lazy` chunks (so react-markdown, BreathingTimer and audio
+Only Home is in the entry bundle; About, Writings, WritingPost, Bookshelf,
+Practices and NotFound are `React.lazy` chunks (so react-markdown, BreathingTimer and audio
 stay off the home page) and are prefetched when the browser is idle. React and
 framer-motion are split into vendor chunks in `vite.config.ts`. Keep the build
 free of the >500 kB chunk warning. Audio is only fetched when a session plays

@@ -15,17 +15,19 @@ import Home from './pages/Home'
 const loadAbout = () => import('./pages/About')
 const loadWritings = () => import('./pages/Writings')
 const loadWritingPost = () => import('./pages/WritingPost')
+const loadBookshelf = () => import('./pages/Bookshelf')
 const loadPractices = () => import('./pages/Practices')
 const loadNotFound = () => import('./pages/NotFound')
 const About = lazy(loadAbout)
 const Writings = lazy(loadWritings)
 const WritingPost = lazy(loadWritingPost)
+const Bookshelf = lazy(loadBookshelf)
 const Practices = lazy(loadPractices)
 const NotFound = lazy(loadNotFound)
 
 /* Warm the other route chunks once the page is idle, so navigation is instant. */
 function prefetchRoutes() {
-  for (const load of [loadAbout, loadWritings, loadWritingPost, loadPractices, loadNotFound])
+  for (const load of [loadAbout, loadWritings, loadWritingPost, loadBookshelf, loadPractices, loadNotFound])
     void load().catch(() => {})
 }
 
@@ -100,6 +102,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/writings" element={<Writings />} />
               <Route path="/writings/:slug" element={<WritingPost />} />
+              <Route path="/bookshelf" element={<Bookshelf />} />
               <Route path="/practices" element={<Practices />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
