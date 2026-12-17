@@ -4,10 +4,21 @@ import PageTransition from '../components/PageTransition'
 import Reveal from '../components/Reveal'
 import { books, categories, type Book, type BookCategory } from '../content/books'
 
+/* How many books show per page; pagination appears only when a view exceeds this. */
+const BOOKS_PER_PAGE = 6
+
 type Filter = 'All' | BookCategory
 const FILTERS: Filter[] = ['All', ...categories]
 
 const EASE = [0.22, 1, 0.36, 1] as const
+
+/* Pill styles shared by the category filters and the pagination controls. */
+const PILL_BASE =
+  'rounded-full text-sm tracking-[0.01em] transition-[background-color,border-color,color,box-shadow,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+const PILL_ACTIVE =
+  'border border-transparent bg-gradient-to-r from-dawn-300 via-dawn-400 to-aura-400 font-medium text-night-950 shadow-[0_10px_30px_-12px_var(--color-aura-500)]'
+const PILL_INACTIVE =
+  'border border-white/[0.14] bg-white/[0.03] text-mist-300 enabled:hover:border-aura-300/40 enabled:hover:bg-aura-500/10 enabled:hover:text-mist-100'
 
 /* Shared 2:3 frame so covers of slightly different ratios look uniform. */
 const FRAME =
@@ -66,8 +77,34 @@ function Cover({ book }: { book: Book }) {
 
 function Bookshelf() {
   const [filter, setFilter] = useState<Filter>('All')
+  const [currentPage, setCurrentPage] = useState(1)
   const reduce = useReducedMotion()
-  const visible = filter === 'All' ? books : books.filter((b) => b.category === filter)
+
+  const filtered = filter === 'All' ? books : books.filter((b) => b.category === filter)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / BOOKS_PER_PAGE))
+  // Clamp in case the list ever shrinks beneath the current page.
+  const page = Math.min(Math.max(currentPage, 1), totalPages)
+  const start = (page - 1) * BOOKS_PER_PAGE
+  const visible = filtered.slice(start, start + BOOKS_PER_PAGE)
+  const rangeStart = filtered.length === 0 ? 0 : start + 1
+  const rangeEnd = start + visible.length
+
+  const selectFilter = (f: Filter) => {
+    setFilter(f)
+    setCurrentPage(1)
+  }
+
+  const goToPage = (next: number) => {
+    const target = Math.min(Math.max(next, 1), totalPages)
+    if (target === page) return
+    setCurrentPage(target)
+    const prefersReduced =
+      reduce ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    // Scroll to the very top so the page heading stays clear of the fixed header.
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })
+  }
 
   return (
     <PageTransition>
@@ -97,12 +134,8 @@ function Bookshelf() {
                   key={f}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setFilter(f)}
-                  className={`min-h-10 rounded-full px-4 text-sm tracking-[0.01em] transition-[background-color,border-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    active
-                      ? 'border border-transparent bg-gradient-to-r from-dawn-300 via-dawn-400 to-aura-400 font-medium text-night-950 shadow-[0_10px_30px_-12px_var(--color-aura-500)]'
-                      : 'border border-white/[0.14] bg-white/[0.03] text-mist-300 hover:border-aura-300/40 hover:bg-aura-500/10 hover:text-mist-100'
-                  }`}
+                  onClick={() => selectFilter(f)}
+                  className={`min-h-10 px-4 ${PILL_BASE} ${active ? PILL_ACTIVE : PILL_INACTIVE}`}
                 >
                   {f}
                 </button>
@@ -112,8 +145,11 @@ function Bookshelf() {
         </Reveal>
 
         <p className="sr-only" aria-live="polite">
-          Showing {visible.length} {visible.length === 1 ? 'book' : 'books'}
+          {totalPages > 1
+            ? `Showing ${rangeStart} to ${rangeEnd} of ${filtered.length} books`
+            : `Showing ${filtered.length} ${filtered.length === 1 ? 'book' : 'books'}`}
           {filter === 'All' ? '' : ` in ${filter}`}
+          {totalPages > 1 ? `, page ${page} of ${totalPages}` : ''}
         </p>
 
         <LayoutGroup>
@@ -148,6 +184,57 @@ function Bookshelf() {
             </AnimatePresence>
           </motion.ul>
         </LayoutGroup>
+
+        {totalPages > 1 && (
+          <nav
+            aria-label="Bookshelf pagination"
+            className="mt-12 flex flex-col items-center gap-4"
+          >
+            <ul className="flex flex-wrap items-center justify-center gap-2.5">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page === 1}
+                  aria-label="Previous page"
+                  className={`min-h-11 px-5 ${PILL_BASE} ${PILL_INACTIVE} disabled:cursor-not-allowed disabled:opacity-40`}
+                >
+                  <span aria-hidden>‹ </span>Previous
+                </button>
+              </li>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => {
+                const active = n === page
+                return (
+                  <li key={n}>
+                    <button
+                      type="button"
+                      onClick={() => goToPage(n)}
+                      aria-current={active ? 'page' : undefined}
+                      aria-label={active ? `Page ${n}` : `Go to page ${n}`}
+                      className={`min-h-11 min-w-11 px-3 tabular-nums ${PILL_BASE} ${active ? PILL_ACTIVE : PILL_INACTIVE}`}
+                    >
+                      {n}
+                    </button>
+                  </li>
+                )
+              })}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page === totalPages}
+                  aria-label="Next page"
+                  className={`min-h-11 px-5 ${PILL_BASE} ${PILL_INACTIVE} disabled:cursor-not-allowed disabled:opacity-40`}
+                >
+                  Next<span aria-hidden> ›</span>
+                </button>
+              </li>
+            </ul>
+            <p aria-hidden className="text-xs tracking-[0.12em] text-mist-500 uppercase tabular-nums">
+              Showing {rangeStart}-{rangeEnd} of {filtered.length}
+            </p>
+          </nav>
+        )}
       </section>
     </PageTransition>
   )
