@@ -20,9 +20,11 @@ const PILL_ACTIVE =
 const PILL_INACTIVE =
   'border border-white/[0.14] bg-white/[0.03] text-mist-300 enabled:hover:border-aura-300/40 enabled:hover:bg-aura-500/10 enabled:hover:text-mist-100'
 
-/* Shared 2:3 frame so covers of slightly different ratios look uniform. */
+/* Fixed-width 2:3 frame. self-start keeps a taller text column from
+   stretching this flex item; children are taken out of flow so an image's
+   intrinsic size cannot change the box. */
 const FRAME =
-  'relative aspect-[2/3] w-[5.5rem] shrink-0 overflow-hidden rounded-md sm:w-28'
+  'relative aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-md sm:w-24'
 
 /* Typographic stand-in for books without a cover image. */
 function FallbackCover({ book }: { book: Book }) {
@@ -30,30 +32,32 @@ function FallbackCover({ book }: { book: Book }) {
     <div
       role="img"
       aria-label={`Cover of ${book.title} by ${book.author}`}
-      className={`${FRAME} flex flex-col justify-between border border-dawn-300/20 bg-night-900 p-2.5 sm:p-3`}
+      className={`${FRAME} border border-dawn-300/20 bg-night-900`}
     >
-      {/* Soft dawn and aura glows */}
-      <span
-        aria-hidden
-        className="absolute -top-6 -right-6 h-16 w-16 rounded-full bg-aura-500/25 blur-xl"
-      />
-      <span
-        aria-hidden
-        className="absolute -bottom-8 -left-6 h-16 w-16 rounded-full bg-dawn-400/20 blur-xl"
-      />
-      <span aria-hidden className="relative h-px w-6 bg-gradient-to-r from-dawn-300 to-aura-300" />
-      <span
-        aria-hidden
-        className="relative font-display text-[0.95rem] leading-[1.15] font-light text-mist-100 sm:text-[1.05rem]"
-      >
-        {book.title}
-      </span>
-      <span
-        aria-hidden
-        className="relative font-display text-[0.6rem] tracking-[0.08em] text-dawn-300/80 uppercase sm:text-[0.65rem]"
-      >
-        {book.author}
-      </span>
+      <div className="absolute inset-0 flex flex-col justify-between px-1.5 py-2 sm:px-2 sm:py-2.5">
+        {/* Soft dawn and aura glows */}
+        <span
+          aria-hidden
+          className="absolute -top-6 -right-6 h-16 w-16 rounded-full bg-aura-500/25 blur-xl"
+        />
+        <span
+          aria-hidden
+          className="absolute -bottom-8 -left-6 h-16 w-16 rounded-full bg-dawn-400/20 blur-xl"
+        />
+        <span aria-hidden className="relative h-px w-5 shrink-0 bg-gradient-to-r from-dawn-300 to-aura-300" />
+        <span
+          aria-hidden
+          className="relative font-display text-[0.64rem] leading-[1.12] font-light text-balance text-mist-100 sm:text-[0.78rem]"
+        >
+          {book.title}
+        </span>
+        <span
+          aria-hidden
+          className="relative shrink-0 font-display text-[0.5rem] leading-tight tracking-[0.07em] text-dawn-300/80 uppercase sm:text-[0.58rem]"
+        >
+          {book.author}
+        </span>
+      </div>
     </div>
   )
 }
@@ -69,7 +73,7 @@ function Cover({ book }: { book: Book }) {
         height={540}
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-contain"
       />
     </div>
   )
@@ -164,7 +168,7 @@ function Bookshelf() {
                   exit={{ opacity: 0, transition: { duration: 0.2 } }}
                   transition={{ duration: 0.5, ease: EASE }}
                 >
-                  <article className="surface group flex h-full gap-5 rounded-[1.25rem] p-5 transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-aura-300/25 hover:bg-night-900/80 sm:gap-6 sm:p-6">
+                  <article className="surface group flex h-full items-start gap-5 rounded-[1.25rem] p-5 transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-aura-300/25 hover:bg-night-900/80 sm:gap-6 sm:p-6">
                     <Cover book={book} />
                     <div className="min-w-0">
                       <p className="text-[0.7rem] tracking-[0.16em] text-aura-300 uppercase">
