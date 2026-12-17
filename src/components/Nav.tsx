@@ -5,6 +5,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 const links = [
   { to: '/about', label: 'About' },
   { to: '/writings', label: 'Writings' },
+  { to: '/bookshelf', label: 'Bookshelf' },
   { to: '/practices', label: 'Practices' },
 ]
 
@@ -78,13 +79,13 @@ function Nav() {
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-1 sm:flex">
+        <ul className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink
                 to={l.to}
                 className={({ isActive }) =>
-                  `group relative block rounded-full px-4 py-2 font-nav text-[1.05rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300 ${
+                  `group relative block rounded-full px-3 py-2 font-nav text-base font-semibold tracking-[0.16em] uppercase lg:px-4 lg:text-[1.05rem] lg:tracking-[0.2em] transition-colors duration-300 ${
                     isActive
                       ? 'text-mist-100'
                       : 'text-mist-300 hover:text-mist-100'
@@ -97,7 +98,7 @@ function Nav() {
                     {/* Underline grows from the center */}
                     <span
                       aria-hidden
-                      className={`absolute inset-x-4 bottom-1 h-px origin-center bg-gradient-to-r from-dawn-400 to-aura-400 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`absolute inset-x-3 bottom-1 h-px lg:inset-x-4 origin-center bg-gradient-to-r from-dawn-400 to-aura-400 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                       }`}
                     />
@@ -116,7 +117,7 @@ function Nav() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
-          className="-mr-2.5 flex h-11 w-11 flex-col items-center justify-center gap-[6px] rounded-full sm:hidden"
+          className="-mr-2.5 flex h-11 w-11 flex-col items-center justify-center gap-[6px] rounded-full md:hidden"
         >
           <span
             className={`h-px w-6 bg-mist-100 transition-transform duration-300 ${open ? 'translate-y-[7px] rotate-45' : ''}`}
@@ -137,7 +138,7 @@ function Nav() {
         initial={false}
         animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
         transition={{ duration: 0.4, ease: EASE }}
-        className="relative overflow-hidden sm:hidden"
+        className="relative overflow-hidden md:hidden"
       >
         <ul className="px-6 pt-1 pb-5">
           {links.map((l, i) => (
