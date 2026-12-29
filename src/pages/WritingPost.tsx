@@ -1,9 +1,34 @@
+import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import PageTransition from '../components/PageTransition'
 import { getPost, formatDate } from '../content/posts'
 import NotFound from './NotFound'
+
+/* Scroll-linked reading progress hairline. Portaled to <body> so it escapes
+   <main>'s z-10 stacking context and PageTransition's transform (which would
+   otherwise become the containing block for this fixed element), keeping it
+   pinned to the very top of the viewport above the fixed z-50 nav. */
+function ReadingProgress() {
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  })
+
+  return createPortal(
+    <motion.div
+      aria-hidden
+      style={{ scaleX: reduce ? scrollYProgress : smooth }}
+      className="pointer-events-none fixed top-0 right-0 left-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-dawn-400 via-aura-400 to-sky-soft"
+    />,
+    document.body,
+  )
+}
 
 function WritingPost() {
   const { slug } = useParams()
@@ -14,6 +39,7 @@ function WritingPost() {
 
   return (
     <PageTransition>
+      <ReadingProgress />
       <article className="mx-auto max-w-[42rem] px-6 pt-36 pb-32 sm:pt-44">
         <Link
           to="/writings"

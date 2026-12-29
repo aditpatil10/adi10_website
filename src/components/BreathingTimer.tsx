@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import wavesUrl from '../assets/audio/waves.mp3'
 import rainUrl from '../assets/audio/rain.mp3'
 import riverUrl from '../assets/audio/river.mp3'
@@ -319,6 +319,21 @@ function BreathingTimer() {
       ? 'Begin again'
       : 'Begin'
 
+  /* Motion polish: sliding segmented pills + breath ripple rings. Both go
+     static when the user prefers reduced motion. */
+  const reduceMotion = useReducedMotion()
+  const pillTransition = reduceMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 420, damping: 36 }
+  const rippleMode: 'in' | 'out' | null =
+    running && !reduceMotion
+      ? label === 'Breathe in'
+        ? 'in'
+        : label === 'Breathe out'
+          ? 'out'
+          : null
+      : null
+
   /* Phase transitions + per-phase haptic cue. */
   useEffect(() => {
     if (!running) return
@@ -499,13 +514,19 @@ function BreathingTimer() {
                 reset()
               }}
               aria-pressed={minutes === m}
-              className={`min-h-11 min-w-[4.5rem] rounded-full border px-4 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
-                minutes === m
-                  ? 'border-dawn-400/50 bg-dawn-500/15 text-mist-100'
-                  : 'border-transparent text-mist-300 hover:text-mist-100'
+              className={`relative min-h-11 min-w-[4.5rem] rounded-full border border-transparent px-4 text-xs tracking-[0.04em] transition-colors duration-300 ${
+                minutes === m ? 'text-mist-100' : 'text-mist-300 hover:text-mist-100'
               }`}
             >
-              {m} min
+              {minutes === m && (
+                <motion.span
+                  aria-hidden
+                  layoutId="bt-duration-pill"
+                  transition={pillTransition}
+                  className="pointer-events-none absolute -inset-px rounded-full border border-dawn-400/50 bg-dawn-500/15"
+                />
+              )}
+              <span className="relative z-10">{m} min</span>
             </button>
           ))}
         </div>
@@ -565,11 +586,40 @@ function BreathingTimer() {
           transition={{ duration, ease: 'easeInOut' }}
           className="absolute h-52 w-52 rounded-full bg-aura-500/20 blur-2xl"
         />
+        {/* Breath ripples: border-only rings (transform + opacity only, no
+            blur) that expand and fade on inhale and settle inward on exhale.
+            Keyed per phase so each breath replays; max scale 1.35 of the
+            176px orb stays inside the 256px container (no overflow). */}
+        {rippleMode &&
+          [0, 1].map((i) => (
+            <motion.div
+              key={`${rippleMode}-${count}-${i}`}
+              aria-hidden
+              initial={
+                rippleMode === 'in'
+                  ? { scale: 0.6, opacity: 0 }
+                  : { scale: 1.12, opacity: 0 }
+              }
+              animate={
+                rippleMode === 'in'
+                  ? { scale: 1.35, opacity: [0, 0.6, 0] }
+                  : { scale: 0.6, opacity: [0, 0.25, 0] }
+              }
+              transition={{
+                duration: duration * (rippleMode === 'in' ? 0.8 - i * 0.15 : 0.9),
+                delay: rippleMode === 'in' ? i * duration * 0.15 : i * duration * 0.08,
+                ease: 'easeOut',
+              }}
+              className={`pointer-events-none absolute h-44 w-44 rounded-full border ${
+                i === 0 ? 'border-aura-300/70' : 'border-dawn-300/50'
+              }`}
+            />
+          ))}
         {/* Core orb */}
         <motion.div
           animate={{ scale }}
           transition={{ duration, ease: 'easeInOut' }}
-          className="flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-dawn-300/80 via-aura-400/70 to-sky-soft/70 shadow-[0_0_60px_-10px_var(--color-aura-500)]"
+          className="relative flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-dawn-300/80 via-aura-400/70 to-sky-soft/70 shadow-[0_0_60px_-10px_var(--color-aura-500)]"
         >
           <span className="font-display text-lg text-night-950">{label}</span>
         </motion.div>
@@ -594,30 +644,30 @@ function BreathingTimer() {
           aria-label="Background sound"
           className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-night-950/40 p-1"
         >
-          <button
-            type="button"
-            onClick={() => setMusic(true)}
-            aria-pressed={soundOn}
-            className={`min-h-11 rounded-full border px-5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
-              soundOn
-                ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                : 'border-transparent text-mist-300 hover:text-mist-100'
-            }`}
-          >
-            With music
-          </button>
-          <button
-            type="button"
-            onClick={() => setMusic(false)}
-            aria-pressed={!soundOn}
-            className={`min-h-11 rounded-full border px-5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
-              !soundOn
-                ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                : 'border-transparent text-mist-300 hover:text-mist-100'
-            }`}
-          >
-            Without music
-          </button>
+          {[
+            { on: true, text: 'With music' },
+            { on: false, text: 'Without music' },
+          ].map(({ on, text }) => (
+            <button
+              key={text}
+              type="button"
+              onClick={() => setMusic(on)}
+              aria-pressed={soundOn === on}
+              className={`relative min-h-11 rounded-full border border-transparent px-5 text-xs tracking-[0.04em] transition-colors duration-300 ${
+                soundOn === on ? 'text-mist-100' : 'text-mist-300 hover:text-mist-100'
+              }`}
+            >
+              {soundOn === on && (
+                <motion.span
+                  aria-hidden
+                  layoutId="bt-music-pill"
+                  transition={pillTransition}
+                  className="pointer-events-none absolute -inset-px rounded-full border border-aura-400/60 bg-aura-500/15"
+                />
+              )}
+              <span className="relative z-10">{text}</span>
+            </button>
+          ))}
         </div>
 
         {/* Ambient sound picker — shown with music */}
