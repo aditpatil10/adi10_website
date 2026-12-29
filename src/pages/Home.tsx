@@ -15,16 +15,19 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 const gateways = [
   {
+    index: '01',
     to: '/writings',
     title: 'Writings',
     body: 'Reflections on meditation, consciousness, and the space between logic and silence.',
   },
   {
+    index: '02',
     to: '/practices',
     title: 'Practices',
     body: 'Techniques, resources, and a breathing guide to sit with, starting right now.',
   },
   {
+    index: '03',
     to: '/about',
     title: 'About',
     body: 'The person behind the page: a developer learning to watch his own mind.',
@@ -134,27 +137,50 @@ function Home() {
       </section>
 
       {/* Gateways */}
-      <section className="mx-auto max-w-5xl px-6 pt-6 pb-32 sm:pt-10">
+      <section className="mx-auto max-w-5xl px-6 pt-6 pb-28 sm:pt-10 sm:pb-32">
+        <Reveal>
+          <div className="mb-8 flex items-center gap-5 sm:mb-10">
+            <p className="eyebrow shrink-0 text-mist-300">Explore</p>
+            <span
+              aria-hidden
+              className="h-px flex-1 bg-gradient-to-r from-white/12 to-transparent"
+            />
+          </div>
+        </Reveal>
         <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
           {gateways.map((g, i) => (
             <Reveal key={g.to} delay={i * 0.08} className="h-full">
               <Link
                 to={g.to}
-                className="surface group flex h-full flex-col overflow-hidden rounded-[1.25rem] p-7 transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-aura-300/25 hover:bg-night-900/80 sm:p-8"
+                className="surface group flex h-full flex-col overflow-hidden rounded-[1.25rem] border-white/10 p-7 transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-aura-300/30 hover:bg-night-900/80 sm:p-8"
               >
                 {/* Hairline of dawn light along the top edge on hover */}
                 <span
                   aria-hidden
                   className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-dawn-300/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
-                <h3 className="font-display text-[1.65rem] leading-tight font-light tracking-[-0.01em] text-mist-100">
-                  {g.title}
-                </h3>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h2 className="font-display text-[1.65rem] leading-tight font-light tracking-[-0.01em] text-mist-100">
+                    {g.title}
+                  </h2>
+                  <span
+                    aria-hidden
+                    className="font-nav text-sm font-semibold tracking-[0.22em] text-mist-500 transition-colors duration-500 group-hover:text-dawn-300"
+                  >
+                    {g.index}
+                  </span>
+                </div>
                 <p className="mt-3 flex-1 text-[0.95rem] leading-relaxed text-mist-300">
                   {g.body}
                 </p>
-                <span className="mt-7 inline-flex items-center text-sm text-aura-300 transition-[color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:text-dawn-300">
-                  Enter →
+                <span className="mt-7 inline-flex items-center gap-2 text-sm text-aura-300 transition-colors duration-500 group-hover:text-dawn-300">
+                  Enter
+                  <span
+                    aria-hidden
+                    className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
                 </span>
               </Link>
             </Reveal>

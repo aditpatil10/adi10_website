@@ -56,7 +56,7 @@ function Nav() {
       {/* Backing glass fades in on scroll (opacity only, no layout change). */}
       <div
         aria-hidden
-        className={`absolute inset-0 border-b border-white/[0.06] bg-night-950/75 backdrop-blur-xl transition-opacity duration-500 ${
+        className={`absolute inset-0 border-b border-white/[0.06] ${open ? 'bg-night-950/95' : 'bg-night-950/75'} backdrop-blur-xl transition-opacity duration-500 ${
           solid ? 'opacity-100' : 'opacity-0'
         }`}
       />
