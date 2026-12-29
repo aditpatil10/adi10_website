@@ -19,7 +19,7 @@ const patterns = {
     label: 'Coherent · 5-5',
     phases: [5, 5],
     steps: ['Breathe in for 5 seconds', 'Breathe out for 5 seconds'],
-    desc: 'Five seconds in, five seconds out — roughly six breaths a minute. This “coherent” pace brings breath and heart rate into sync (heart-rate variability), balancing the nervous system and building a steady, sustained calm.',
+    desc: 'Five seconds in, five seconds out, roughly six breaths a minute. This “coherent” pace brings breath and heart rate into sync (heart-rate variability), balancing the nervous system and building a steady, sustained calm.',
   },
   box: {
     use: 'Need to focus',
@@ -42,7 +42,7 @@ const patterns = {
       'Hold for 7 seconds',
       'Breathe out for 8 seconds',
     ],
-    desc: 'The long, drawn-out exhale switches on the parasympathetic “rest and digest” response, slowing the heart and settling a busy mind — ideal for winding down or easing into sleep.',
+    desc: 'The long, drawn-out exhale switches on the parasympathetic “rest and digest” response, slowing the heart and settling a busy mind, ideal for winding down or easing into sleep.',
   },
 } as const
 
@@ -420,13 +420,20 @@ function BreathingTimer() {
   const streak = effectiveStreak(stats)
 
   return (
-    <div className="flex flex-col items-center gap-7">
+    <div className="flex w-full flex-col items-center gap-7">
+      {/* Setup controls. While a session runs they recede (still usable) so
+          attention stays on the orb, as in focused breathing apps. */}
+      <div
+        className={`flex w-full flex-col items-center gap-7 transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          running ? 'opacity-70 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+        }`}
+      >
       {/* Pattern selector */}
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex w-full flex-col items-center gap-3">
         <p className="eyebrow text-[0.8rem]">
           How are you feeling?
         </p>
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="grid w-full max-w-md grid-cols-1 gap-2 sm:grid-cols-3">
           {(Object.keys(patterns) as PatternKey[]).map((key) => (
             <button
               key={key}
@@ -436,7 +443,7 @@ function BreathingTimer() {
                 reset()
               }}
               aria-pressed={patternKey === key}
-              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl border px-5 py-2.5 transition-[color,background-color,border-color,box-shadow] duration-300 ${
+              className={`flex min-h-14 flex-row items-center justify-between gap-3 rounded-2xl border px-5 py-2.5 text-left transition-[color,background-color,border-color,box-shadow] duration-300 sm:flex-col sm:justify-center sm:gap-0.5 sm:px-2 sm:text-center ${
                 patternKey === key
                   ? 'border-aura-300/50 bg-aura-500/15 text-mist-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_-14px_var(--color-aura-500)]'
                   : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
@@ -474,25 +481,35 @@ function BreathingTimer() {
       </div>
 
       {/* Session length selector */}
-      <div className="flex items-center gap-2">
-        {durations.map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => {
-              setMinutes(m)
-              reset()
-            }}
-            aria-pressed={minutes === m}
-            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
-              minutes === m
-                ? 'border-dawn-400/50 bg-dawn-500/15 text-mist-100'
-                : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
-            }`}
-          >
-            {m} min
-          </button>
-        ))}
+      <div className="flex flex-col items-center gap-3">
+        <p className="eyebrow text-[0.8rem]" id="bt-length-label">
+          Session length
+        </p>
+        <div
+          role="group"
+          aria-labelledby="bt-length-label"
+          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-night-950/40 p-1"
+        >
+          {durations.map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setMinutes(m)
+                reset()
+              }}
+              aria-pressed={minutes === m}
+              className={`min-h-11 min-w-[4.5rem] rounded-full border px-4 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
+                minutes === m
+                  ? 'border-dawn-400/50 bg-dawn-500/15 text-mist-100'
+                  : 'border-transparent text-mist-300 hover:text-mist-100'
+              }`}
+            >
+              {m} min
+            </button>
+          ))}
+        </div>
+      </div>
       </div>
 
       {/* The breathing orb + progress ring (click the orb to start/stop) */}
@@ -507,7 +524,7 @@ function BreathingTimer() {
           }
         }}
         aria-label={running ? 'Stop session' : 'Start session'}
-        className="relative flex h-72 w-72 cursor-pointer items-center justify-center rounded-full select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-300/70 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
+        className="relative flex h-64 w-64 cursor-pointer sm:h-72 sm:w-72 items-center justify-center rounded-full select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-300/70 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
       >
         {/* Progress ring */}
         <svg
@@ -572,15 +589,19 @@ function BreathingTimer() {
       {/* Sound area */}
       <div className="flex flex-col items-center gap-3">
         {/* With / without music */}
-        <div className="flex items-center gap-2">
+        <div
+          role="group"
+          aria-label="Background sound"
+          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-night-950/40 p-1"
+        >
           <button
             type="button"
             onClick={() => setMusic(true)}
             aria-pressed={soundOn}
-            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
+            className={`min-h-11 rounded-full border px-5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
               soundOn
                 ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
+                : 'border-transparent text-mist-300 hover:text-mist-100'
             }`}
           >
             With music
@@ -589,10 +610,10 @@ function BreathingTimer() {
             type="button"
             onClick={() => setMusic(false)}
             aria-pressed={!soundOn}
-            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
+            className={`min-h-11 rounded-full border px-5 text-xs tracking-[0.04em] transition-[color,background-color,border-color] duration-300 ${
               !soundOn
                 ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
-                : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
+                : 'border-transparent text-mist-300 hover:text-mist-100'
             }`}
           >
             Without music
@@ -610,7 +631,7 @@ function BreathingTimer() {
                   onClick={() => selectBed(key)}
                   aria-label={beds[key].label}
                   aria-pressed={bed === key}
-                  className={`flex w-16 flex-col items-center gap-1 rounded-xl border px-2 py-2 transition-[color,background-color,border-color] duration-300 ${
+                  className={`flex min-h-14 w-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 transition-[color,background-color,border-color] duration-300 ${
                     bed === key
                       ? 'border-aura-400/60 bg-aura-500/15 text-mist-100'
                       : 'border-white/10 text-mist-300 hover:border-white/20 hover:text-mist-100'
@@ -652,52 +673,53 @@ function BreathingTimer() {
 
       {/* Practice history */}
       {stats.totalSessions > 0 && (
-        <div className="flex flex-col items-center gap-3 border-t border-white/[0.07] px-6 pt-7">
-          <div className="flex items-center gap-6 sm:gap-8">
-            <div className="flex flex-col items-center">
-              <div className="flex items-center gap-1.5 text-dawn-300">
+        <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-[1.25rem] border border-white/[0.08] bg-night-950/35 px-4 py-6 sm:px-6">
+          <p className="eyebrow text-[0.75rem]">Your practice</p>
+          <div className="grid w-full grid-cols-3 divide-x divide-white/[0.08]">
+            <div className="flex flex-col items-center px-2">
+              <div className="flex items-center gap-1.5">
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="h-5 w-5"
+                  className="h-5 w-5 text-dawn-300"
                   aria-hidden
                 >
                   <path d="M12 2c1 3-1.5 4.5-1.5 7 0 1.4 1.1 2.5 2.5 2.5S15.5 10.4 15 9c2 1.3 3 3.4 3 5.5a6 6 0 1 1-12 0c0-3.2 2.4-5 3.5-7.2C10.6 4.9 11.4 3.4 12 2z" />
                 </svg>
-                <span className="font-display text-2xl leading-none text-mist-100">
+                <span className="font-display text-3xl leading-none text-mist-100">
                   {streak}
                 </span>
               </div>
-              <span className="mt-1 text-[10px] tracking-[0.2em] text-mist-500 uppercase">
-                {streak === 1 ? 'day' : 'day streak'}
+              <span className="mt-2 text-[10px] tracking-[0.14em] whitespace-nowrap text-mist-500 uppercase sm:tracking-[0.2em]">
+                day streak
               </span>
             </div>
 
-            <div className="flex flex-col items-center">
-              <span className="font-display text-2xl leading-none text-mist-100">
+            <div className="flex flex-col items-center px-2">
+              <span className="font-display text-3xl leading-none text-mist-100">
                 {stats.totalMinutes}
               </span>
-              <span className="mt-1 text-[10px] tracking-[0.2em] text-mist-500 uppercase">
+              <span className="mt-2 text-[10px] tracking-[0.2em] text-mist-500 uppercase">
                 min total
               </span>
             </div>
 
-            <div className="flex flex-col items-center">
-              <span className="font-display text-2xl leading-none text-mist-100">
+            <div className="flex flex-col items-center px-2">
+              <span className="font-display text-3xl leading-none text-mist-100">
                 {stats.totalSessions}
               </span>
-              <span className="mt-1 text-[10px] tracking-[0.2em] text-mist-500 uppercase">
+              <span className="mt-2 text-[10px] tracking-[0.2em] text-mist-500 uppercase">
                 {stats.totalSessions === 1 ? 'session' : 'sessions'}
               </span>
             </div>
           </div>
 
-          <p className="text-xs text-mist-500">
+          <p className="text-center text-xs text-mist-500">
             {streak === 0
               ? 'Sit today to begin a new streak.'
               : stats.best > streak
                 ? `Best streak: ${stats.best} days`
-                : 'Your best streak yet — keep it going.'}
+                : 'Your best streak yet. Keep it going.'}
           </p>
         </div>
       )}

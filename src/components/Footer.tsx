@@ -87,7 +87,7 @@ function Footer() {
         </div>
       </div>
 
-      <p className="mx-auto mt-10 max-w-5xl text-center text-xs tracking-[0.04em] text-mist-500/70 sm:text-left">
+      <p className="mx-auto mt-10 max-w-5xl text-center text-xs tracking-[0.04em] text-mist-500 sm:text-left">
         © {new Date().getFullYear()} Adit Patil
       </p>
     </footer>

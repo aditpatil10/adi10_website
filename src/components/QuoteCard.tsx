@@ -15,12 +15,12 @@ const voices: Voice[] = [
       'No matter what we eat, how much we exercise, how skinny or young or wise we are, none of it matters unless we’re breathing correctly.',
     author: 'James Nestor',
     source: 'Breath',
-    note: 'Breath is the one part of the autonomic nervous system we can consciously take hold of. Every other lever — heart rate, blood pressure, the tide of stress hormones — runs on autopilot, but the breath answers to us directly. Slow it down and the body follows: the heart settles, the “fight or flight” response eases, and the mind grows quiet.',
+    note: 'Breath is the one part of the autonomic nervous system we can consciously take hold of. Every other lever, heart rate, blood pressure, the tide of stress hormones, runs on autopilot, but the breath answers to us directly. Slow it down and the body follows: the heart settles, the “fight or flight” response eases, and the mind grows quiet.',
   },
   {
     quote: 'One conscious breath in and out is a meditation.',
     author: 'Eckhart Tolle',
-    note: 'You don’t need a cushion or an hour. A single breath, fully attended to, is already the whole practice — it lifts you out of thought and into the present moment.',
+    note: 'You don’t need a cushion or an hour. A single breath, fully attended to, is already the whole practice; it lifts you out of thought and into the present moment.',
   },
   {
     quote:
@@ -33,7 +33,7 @@ const voices: Voice[] = [
       'Breath is the bridge which connects life to consciousness, which unites your body to your thoughts.',
     author: 'Thich Nhat Hanh',
     source: 'The Miracle of Mindfulness',
-    note: 'When the mind scatters, the breath is the quickest way back. Follow one full in-breath and out-breath and you are here again — body and mind rejoined in the same moment.',
+    note: 'When the mind scatters, the breath is the quickest way back. Follow one full in-breath and out-breath and you are here again, body and mind rejoined in the same moment.',
   },
   {
     quote:
