@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 
 const links = [
@@ -16,6 +16,7 @@ function Nav() {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -95,13 +96,25 @@ function Nav() {
                 {({ isActive }) => (
                   <>
                     {l.label}
-                    {/* Underline grows from the center */}
-                    <span
-                      aria-hidden
-                      className={`absolute inset-x-3 bottom-1 h-px lg:inset-x-4 origin-center bg-gradient-to-r from-dawn-400 to-aura-400 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                      }`}
-                    />
+                    {isActive ? (
+                      /* Active underline slides between links (shared layoutId) */
+                      <motion.span
+                        aria-hidden
+                        layoutId="nav-active-pill"
+                        transition={
+                          reduceMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 380, damping: 34 }
+                        }
+                        className="pointer-events-none absolute inset-x-3 bottom-1 h-px bg-gradient-to-r from-dawn-400 to-aura-400 lg:inset-x-4"
+                      />
+                    ) : (
+                      /* Hover underline grows from the center */
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-3 bottom-1 h-px origin-center scale-x-0 bg-gradient-to-r from-dawn-400 to-aura-400 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 lg:inset-x-4"
+                      />
+                    )}
                   </>
                 )}
               </NavLink>
